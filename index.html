@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ميدان الإيم | تدريب تصويب وحساسية ببجي موبايل</title>
+<meta name="description" content="مدرب تصويب مجاني للاعبي ببجي موبايل: تمارين فليك وتتبع وثبات ضد الارتداد، وظبط الحساسية والجايرو من المتصفح.">
+<meta name="claude:search" content="مدرب تصويب للاعبي ببجي موبايل. تسحب الشاشة عشان تصوّب وتضغط زرار الضرب، وفيه تمارين فليك وتتبع وثبات ضد ارتداد السلاح مع نصيحة للحساسية. Aim trainer and recoil practice.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#355f28;--c1:#3f6f2e;--c2:#2b4f20;--panel:#1d3516;--line:#6f9a4b;--ink:#f3f8e8;--accent:#ffc61a;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root{--bg:#24431b;--c1:#2e5422;--c2:#1a3213;--panel:#12240d}}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;user-select:none;-webkit-user-select:none;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
+@media(orientation:portrait) and (pointer:coarse){body{position:fixed;top:0;left:100vw;left:100dvw;width:100vh;width:100dvh;height:100vw;height:100dvw;transform-origin:0 0;transform:rotate(90deg);padding:0 env(safe-area-inset-bottom,0px) 0 env(safe-area-inset-top,0px)}}
+header{display:flex;justify-content:space-between;align-items:center;padding:2px 12px;background:var(--panel);border-bottom:3px solid var(--accent)}h1{font-size:1rem}
+button,select{font:inherit;font-weight:800;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:6px 14px}button:focus-visible{outline:3px solid #fff}
+.ic{width:1.5em;height:1.5em;fill:currentColor;vertical-align:middle;pointer-events:none;flex:none}
+#stage{position:relative;flex:1;min-height:0}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#fire{position:absolute;left:24px;bottom:26px;width:84px;height:84px;border-radius:50%;background:#d9481f;border:4px solid #fff;font-size:2rem;touch-action:none}
+#panel{position:absolute;inset:0;display:flex;overflow:auto;padding:12px 16px;background:radial-gradient(ellipse 90px 45px at 18% 25%,var(--c2) 98%,#0000),radial-gradient(ellipse 60px 90px at 78% 18%,var(--c1) 98%,#0000),radial-gradient(ellipse 130px 55px at 62% 85%,var(--c2) 98%,#0000),radial-gradient(ellipse 80px 55px at 8% 90%,var(--c1) 98%,#0000),radial-gradient(ellipse 70px 40px at 45% 45%,var(--c1) 98%,#0000),var(--bg)}
+#panel>div{width:100%;max-width:760px;margin:auto}[hidden]{display:none!important}
+p{font-size:.85rem;line-height:1.7}.view{display:grid;gap:10px}.tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs button{flex:1;white-space:nowrap}.tabs [aria-pressed="true"]{background:var(--accent);color:#231a00}
+#vh{position:absolute;inset:0;direction:ltr;background:#0f2f2a;color:#f3f8e8}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+#vh nav{position:absolute;left:18px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:9px;width:200px}
+#vh nav button{direction:rtl;display:flex;align-items:center;gap:10px;padding:7px 16px;border:0;border-radius:0;color:#f3f8e8;background:#0a1c0ee0;box-shadow:inset 5px 0 var(--accent);clip-path:polygon(0 0,100% 0,100% 62%,91% 100%,0 100%)}
+#vh nav .go{background:linear-gradient(#ffe36b,#f0a200);color:#231a00;font-size:1.8rem;box-shadow:inset 7px 0 #fff}
+#vh nav button:active{transform:translateX(6px)}#vh nav button:focus-visible{outline:3px solid #fff;outline-offset:-6px}#msg{direction:rtl}
+.title{position:absolute;right:20px;top:8px;direction:rtl;text-shadow:0 3px 0 #000a}.title h2{font-size:2.4rem;line-height:1.3}
+.loot{position:absolute;right:16px;top:94px;display:flex;gap:6px;direction:rtl}.loot div{display:flex;align-items:center;gap:5px;background:#0a1c0ed0;border:1px solid #9fc25a80;border-radius:20px;padding:2px 10px;font-size:.8rem}.loot b{color:var(--accent)}
+.chute{animation:sway 4s ease-in-out infinite alternate}.plane{animation:fly 20s linear infinite}
+@keyframes sway{from{transform:translate(-7px,-4px) rotate(-4deg)}to{transform:translate(7px,8px) rotate(4deg)}}@keyframes fly{from{transform:translateX(-90px)}to{transform:translateX(890px)}}
+@media(prefers-reduced-motion:reduce){.chute,.plane{animation:none}}
+select{width:100%}
+#result{background:var(--panel);border-right:6px solid var(--accent);border-radius:8px;padding:10px;line-height:1.8}
+#sl{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}.sl{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px 12px 0;margin-bottom:10px}.sl div{display:flex;align-items:center;gap:8px}.sl span{flex:1;font-weight:800;font-size:.85rem}.sl button{width:34px;height:34px;padding:0;border-radius:50%}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:38px;background:none;direction:ltr;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--p),var(--line) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:#fff;border:6px solid var(--accent)}
+input[type=range]::-moz-range-track{height:8px;background:var(--line)}input[type=range]::-moz-range-progress{height:8px;background:var(--accent)}
+#vh nav{width:220px;direction:rtl;display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:8px}#vh nav .go,#msg{grid-column:1/-1}
+#vh nav button{flex-direction:column;justify-content:center;gap:2px;padding:6px 4px;font-size:.8rem;box-shadow:inset 0 -4px var(--accent)}#vh nav .ic{width:28px;height:28px}
+#vh nav .go{flex-direction:row;gap:10px;font-size:1.3rem}
+#sum{position:absolute;right:16px;top:134px;max-width:260px;direction:rtl;background:#0a1c0ed0;border-radius:10px;padding:4px 10px;font-size:.8rem}
+li small{display:block;opacity:.85}
+h3{font-size:1rem;color:var(--accent)}#cards{display:flex;gap:8px}#cards div{flex:1;display:grid;justify-items:center;text-align:center;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px;font-size:.8rem}#cards .ic{width:36px;height:36px;color:var(--accent)}#cards b{font-size:1.6rem}
+ul{list-style:none;padding:0;display:grid;gap:4px;font-size:.85rem}li{background:var(--panel);border-radius:8px;padding:6px 10px}
+#vh nav .go{justify-content:flex-start;padding:8px 10px;font-size:1.35rem;line-height:1.45;text-align:right;box-shadow:inset 0 0 0 2px #fff,inset 0 -6px #b77700}
+.go i{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#14240c;color:#ffc61a;border:3px solid #fff}.go small{display:block;font-size:.72rem}
+#vt{position:absolute;inset:0;overflow:auto;background:#0f2f2a}#vt .scene{filter:brightness(.75)}
+#vt .in{position:relative;max-width:780px;min-height:100%;margin:auto;padding:8px 16px;display:flex;flex-direction:column;justify-content:flex-start;gap:8px}
+.bar{display:flex;justify-content:space-between;align-items:center}.bar h2{font-size:1.9rem;text-shadow:0 3px 0 #000a}
+#vt .bar button,#vt .kit button,#vt select{border:0;border-radius:0;background:#0a1c0ee6;box-shadow:inset -5px 0 var(--accent)}
+.drills{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#vt .mode{display:flex;flex-direction:column;align-items:center;padding:0;border:0;border-radius:0;background:#0a1c0ee6;clip-path:polygon(0 0,100% 0,100% 88%,92% 100%,0 100%)}
+.art{width:100%;height:40px;background:linear-gradient(#2f6348,#d9e879);border-bottom:4px solid var(--accent)}
+.mode b{font-size:1.1rem;line-height:1.6}.mode span{flex:1;font-weight:500;font-size:.75rem;padding:0 6px}.mode .for{flex:none;color:var(--accent)}
+.mode em{align-self:stretch;margin-top:4px;font-style:normal;background:linear-gradient(#ffe36b,#f0a200);color:#231a00;padding:1px}.mode:active{transform:translateY(4px)}
+.kit{display:flex;gap:10px;align-items:end}.kit label{flex:1;font-size:.8rem}
+.bar{gap:8px}.bar h2{font-size:1.5rem;margin-inline-end:auto}#vt .mode{padding-bottom:8px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#vt .tile{display:grid;justify-items:center;padding:8px 6px 10px;line-height:1.5;border:0;border-radius:0;background:#0a1c0ee6;box-shadow:inset 0 5px var(--accent);clip-path:polygon(0 0,100% 0,100% 82%,90% 100%,0 100%)}
+.tile .ic{width:32px;height:32px;color:var(--accent)}.tile b{font-size:1.1rem}.tile span{font-weight:500;font-size:.7rem}.tile strong{margin-top:4px;padding:0 12px;font-size:.8rem;background:linear-gradient(#ffe36b,#f0a200);color:#231a00}
+#pick{position:absolute;inset:0;z-index:20;display:flex;overflow:auto;padding:10px;background:#000c}
+.box{margin:auto;width:100%;max-width:560px;padding:8px 14px 14px;background:#10291a;border-top:5px solid var(--accent)}
+#pl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+#pl button{display:flex;flex-direction:column;align-items:flex-start;line-height:1.5;border:0;border-radius:0;background:#0a1c0e;box-shadow:inset -5px 0 var(--line)}
+#pl small{font-size:.72rem;font-weight:500}#pl [aria-pressed="true"]{background:var(--accent);color:#231a00;box-shadow:inset -8px 0 #fff}#pl button:disabled{opacity:.65}
+#cards{flex-wrap:wrap}#cards div{flex:1 1 90px}
+</style>
+</head>
+<body><svg hidden xmlns="http://www.w3.org/2000/svg">
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 10-13h-7z"/></symbol>
+<symbol id="track" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3"/><path d="M11 1h2v6h-2zM11 17h2v6h-2zM1 11h6v2H1zM17 11h6v2h-6z"/></symbol>
+<symbol id="rifle" viewBox="0 0 24 24"><path d="M1 9h15V7h3v2h4v3h-9l-1 2h-2v5H8l1-5H7l-2 4H1l2-5H1z"/></symbol>
+<symbol id="log" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8 2h8v3h4v17H4V5h4zM7 10h10V8H7zM7 14h10v-2H7zM7 18h7v-2H7z"/></symbol>
+<symbol id="bag" viewBox="0 0 24 24"><path d="M8 6V5a4 4 0 018 0v1h-2V5a2 2 0 00-4 0v1z"/><rect x="5" y="6" width="14" height="16" rx="5"/><rect x="8" y="13" width="8" height="6" rx="2" fill="#0007"/><path d="M2 11h2v8H2zM20 11h2v8h-2z"/></symbol>
+<symbol id="helmet" viewBox="0 0 24 24"><path d="M3 16a9 10 0 0118 0z"/><rect x="2" y="17" width="20" height="3" rx="1.5"/><path d="M11 6h2v10h-2z" fill="#0005"/></symbol>
+<symbol id="med" viewBox="0 0 24 24"><path d="M8 7V4h8v3h-2V6h-4v1z"/><rect x="3" y="7" width="18" height="14" rx="3"/><path fill="#d23b22" d="M10.500 9.500h3v3h3v3h-3v3h-3v-3h-3v-3h3z"/></symbol>
+<symbol id="ammo" viewBox="0 0 24 24"><path d="M3 10l2.500-6L8 10v11H3zM9.500 10L12 4l2.500 6v11h-5zM16 10l2.500-6 2.500 6v11h-5z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="3.500 2"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><text x="12" y="17" text-anchor="middle" font-size="14">؟</text></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+</svg>
+<header><h1>ميدان الإيم</h1><span id="hud"></span><button id="menu" hidden>القايمة</button></header>
+<main id="stage">
+<canvas id="c"></canvas>
+<button id="fire" aria-label="اضرب"><svg class="ic"><use href="#ammo"/></svg></button>
+<section id="panel"><div>
+<div id="vh"><svg class="scene" viewBox="0 0 800 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0b2628"/><stop offset=".45" stop-color="#2f6348"/><stop offset=".75" stop-color="#d9e879"/></linearGradient>
+<radialGradient id="sun"><stop stop-color="#fffbd0"/><stop offset=".25" stop-color="#ffe56a" stop-opacity=".8"/><stop offset="1" stop-color="#ffe56a" stop-opacity="0"/></radialGradient>
+<linearGradient id="olive" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9db455"/><stop offset="1" stop-color="#37501f"/></linearGradient>
+<path id="pine" d="M0-60L18-28H9L24 0H15L30 28H-30L-15 0H-24L-9-28H-18z"/></defs>
+<rect width="800" height="360" fill="url(#sky)"/><circle cx="520" cy="225" r="130" fill="url(#sun)"/>
+<path fill="#4d7f4d" d="M0 250L90 170 170 235 280 150 390 245 490 195 590 250 700 140 800 225V360H0z"/>
+<path fill="#2b5533" d="M0 265Q120 205 250 262T520 255T800 240V360H0z"/>
+<g class="plane" fill="#0b2018"><path d="M0 30h46l10 4-10 4H30L18 52h-6l6-14H8l-5 6H0l3-10-3-10h3l5 6h10l-6-14h6l12 14z"/></g>
+<g fill="#173a22"><use href="#pine" transform="translate(30 268) scale(1.3)"/><use href="#pine" transform="translate(90 278) scale(0.9)"/><use href="#pine" transform="translate(255 272) scale(0.8)"/><use href="#pine" transform="translate(295 262) scale(1.2)"/><use href="#pine" transform="translate(690 270) scale(1)"/><use href="#pine" transform="translate(740 258) scale(1.5)"/><use href="#pine" transform="translate(790 272) scale(1.1)"/></g>
+<path fill="#16321a" d="M0 292Q200 270 400 296T800 282V360H0z"/><path fill="none" stroke="#7fa544" stroke-width="3" d="M0 292Q200 270 400 296T800 282"/>
+<g transform="translate(345 70)"><g class="chute"><path stroke="#e8f0d0" fill="none" d="M-44 0L-15 52M44 0L15 52M0-6V52M-22-4L-6 52M22-4L6 52"/><path fill="#f0b81c" d="M-46 2C-44-52 44-52 46 2Q35-9 23 2Q12-9 0 2Q-12-9-23 2Q-35-9-46 2z"/><path fill="#d23b22" d="M-23 2C-22-50 22-50 23 2Q12-9 0 2Q-12-9-23 2z"/><rect x="-20" y="50" width="40" height="30" rx="3" fill="#b07c33" stroke="#4d3311" stroke-width="3"/><path stroke="#4d3311" stroke-width="3" d="M-20 50L20 80M20 50L-20 80"/></g></g>
+<g fill="#0008"><ellipse cx="515" cy="340" rx="100" ry="11"/><ellipse cx="405" cy="338" rx="56" ry="8"/><ellipse cx="635" cy="338" rx="58" ry="8"/></g>
+<g transform="translate(515 248)" stroke="#14240c" stroke-width="3">
+<rect x="-76" y="8" width="30" height="66" rx="10" fill="#4b6327"/><rect x="46" y="8" width="30" height="66" rx="10" fill="#3c521f"/>
+<rect x="-58" y="-48" width="116" height="138" rx="30" fill="url(#olive)"/>
+<rect x="-52" y="-74" width="104" height="30" rx="15" fill="#a89b5c"/><path fill="#3a2c16" d="M-32-75h11v33h-11zM21-75h11v33H21z"/>
+<path fill="#718b35" d="M-58-16Q-56-46-26-46H26Q56-46 58-16V4Q0 26-58 4z"/>
+<rect x="-40" y="30" width="80" height="48" rx="13" fill="#5b752c"/><path fill="none" stroke="#d9e879" stroke-dasharray="5 4" stroke-width="2" d="M-30 42H30"/>
+<path fill="#2a2a1c" d="M-32 0h13v28h-13zM19 0h13v28H19z"/><path fill="#ffc61a" stroke="none" d="M-30 14h9v6h-9zM21 14h9v6h-9z"/></g>
+<g transform="translate(405 318)" stroke="#14240c" stroke-width="3"><path fill="url(#olive)" d="M-48 10C-48-56 48-56 48 10z"/><rect x="-54" y="7" width="108" height="14" rx="7" fill="#3c521f"/><rect x="-34" y="-20" width="68" height="20" rx="10" fill="#14240c"/><path fill="#a9e3d6" stroke="none" d="M-28-15h24v10h-24zM4-15h24v10H4z"/></g>
+<g transform="translate(628 300)" stroke="#14240c" stroke-width="3"><rect x="-42" y="-8" width="84" height="44" rx="4" fill="#586d2d"/><rect x="-46" y="-20" width="92" height="14" rx="3" fill="#718b35"/><rect x="-26" y="4" width="52" height="20" fill="#ffc61a"/><path fill="#e9b84e" d="M50 36V8Q56-10 62 8V36zM66 36V16Q72-2 78 16V36z"/></g>
+</svg>
+<nav><button class="go" data-go="vt"><i><svg class="ic"><use href="#track"/></svg></i><span>ظبّط إيمك<small>6 تمارين و8 مستويات</small></span></button><button data-go="vs"><svg class="ic"><use href="#gear"/></svg>الإعدادات</button><button data-go="vq"><svg class="ic"><use href="#help"/></svg>طريقة اللعب</button><button data-go="vr"><svg class="ic"><use href="#log"/></svg>سجلّي</button><button id="full"><svg class="ic"><use href="#full"/></svg>ملء الشاشة</button><p id="msg"></p></nav>
+<div class="title"><h2>ميدان الإيم</h2><p>جهّز شنطتك وظبّط إيمك</p></div>
+<div class="loot"><div><svg class="ic"><use href="#bolt"/></svg>فليك<b id="b1">0</b></div><div><svg class="ic"><use href="#track"/></svg>تتبّع<b id="b2">0</b></div><div><svg class="ic"><use href="#rifle"/></svg>ثبات<b id="b3">0</b></div></div><p id="sum"></p></div>
+<div id="vr" class="view" hidden><button data-go="vh">رجوع</button>
+<h3 id="tot"></h3><div id="cards"></div>
+<h3>لعبت بإيه (آخر 10 جولات)</h3><ul id="log"></ul>
+<h3>ظبطت إيه</h3><ul id="chg"></ul>
+<button id="wipe">امسح السجل</button></div>
+<div id="vq" class="view" hidden><button data-go="vh">رجوع</button><p>اسحب على الشاشة عشان تصوّب، واضرب بزرار الطلقات الأحمر. «ظبّط إيمك» فيها 6 تمارين و8 مستويات. في «الثبات» خليك دايس واسحب لتحت. حساسية كل سكوب في «الإعدادات»، والجايرو تشغّله من شاشة «ظبّط إيمك».</p></div>
+<div id="vs" class="view" hidden><button data-go="vh">رجوع</button>
+<p>اسحب الخط أو دوس + و −. دي أرقام بداية، ظبّطها على إيدك وانقلها للعبة.</p>
+<div class="tabs"><button data-k="0.85">هادي</button><button data-k="1">متوسط</button><button data-k="1.15">سريع</button></div>
+<div class="tabs" id="tabs"></div><div id="sl"></div>
+<button id="copy">انسخ كل الإعدادات</button>
+</div>
+<div id="vt" hidden><div class="in"><div class="bar"><h2>ظبّط إيمك</h2><button id="gyro">شغّل الجايرو (حركة الموبايل)</button><button data-go="vh">رجوع</button></div><p id="gs"></p>
+<div id="result" hidden></div>
+<div class="tiles"><button class="tile" data-o="lv"><svg class="ic"><use href="#helmet"/></svg><b>المستوى</b><span>صعوبة الهدف وسرعته</span><strong id="v-lv">بعدين</strong></button><button class="tile" data-o="sc"><svg class="ic"><use href="#track"/></svg><b>السكوب</b><span>التقريب اللي هتتدرب عليه</span><strong id="v-sc">بعدين</strong></button><button class="tile" data-o="gun"><svg class="ic"><use href="#rifle"/></svg><b>الأسلحة</b><span>ارتداد كل سلاح</span><strong id="v-gun">بعدين</strong></button></div>
+<div class="drills"><button class="mode" data-m="flick"><svg class="art" viewBox="0 0 120 60" aria-hidden="true"><path stroke="#14240c" stroke-width="3" fill="none" d="M7 38h10M31 38h10M24 21v10M24 45v10"/><path fill="none" stroke="#ffc61a" stroke-width="4" stroke-dasharray="7 5" d="M30 26Q58 0 84 20"/><circle cx="94" cy="30" r="13" fill="#fff" stroke="#14240c" stroke-width="2"/><circle cx="94" cy="30" r="8" fill="#d23b22"/><circle cx="94" cy="30" r="3" fill="#fff"/></svg><b>فليك</b><span>عدو ظهر فجأة: انقل عليه واضرب. 20 هدف.</span><span class="for">بيظبط: الكاميرا</span></button><button class="mode" data-m="track"><svg class="art" viewBox="0 0 120 60" aria-hidden="true"><path stroke="#fff" stroke-width="3" d="M14 20h30M6 30h38M18 40h26"/><circle cx="68" cy="30" r="13" fill="#fff" stroke="#14240c" stroke-width="2"/><circle cx="68" cy="30" r="8" fill="#d23b22"/><circle cx="68" cy="30" r="3" fill="#fff"/><path stroke="#14240c" stroke-width="3" fill="none" d="M51 30h10M75 30h10M68 13v10M68 37v10"/></svg><b>تتبّع</b><span>خليك لازق في هدف بيجري. 30 ثانية.</span><span class="for">بيظبط: الكاميرا والجايرو</span></button><button class="mode" data-m="spray"><svg class="art" viewBox="0 0 120 60" aria-hidden="true"><use href="#rifle" x="8" y="10" width="62" height="62" fill="#14240c"/><g fill="#d23b22"><circle cx="84" cy="42" r="4"/><circle cx="90" cy="30" r="4"/><circle cx="86" cy="18" r="4"/><circle cx="93" cy="7" r="4"/></g><path fill="#ffc61a" stroke="#14240c" d="M103 12h9v24h6l-10.5 16L97 36h6z"/></svg><b>ثبات</b><span>السلاح بيطلع لفوق: اسحب لتحت. 3 خزن.</span><span class="for">بيظبط: ADS وجايرو ADS</span></button><button class="mode" data-m="micro"><svg class="art" viewBox="0 0 120 60" aria-hidden="true"><circle cx="72" cy="24" r="7" fill="#d23b22" stroke="#fff" stroke-width="3"/><path stroke="#14240c" stroke-width="3" d="M32 34h11M53 34h11M48 18v11M48 39v11"/></svg><b>ميكرو</b><span>أهداف صغيرة قريبة: تعديلات دقيقة.</span><span class="for">بيظبط: ADS</span></button><button class="mode" data-m="move"><svg class="art" viewBox="0 0 120 60" aria-hidden="true"><circle cx="60" cy="30" r="13" fill="#d23b22" stroke="#fff" stroke-width="3"/><path fill="none" stroke="#14240c" stroke-width="4" d="M14 30h26m-18-8l-8 8 8 8M106 30H80m18-8l8 8-8 8"/></svg><b>متحرك</b><span>اضرب عدو بيجري يمين وشمال.</span><span class="for">بيظبط: الكاميرا</span></button><button class="mode" data-m="react"><svg class="art" viewBox="0 0 120 60" aria-hidden="true"><circle cx="36" cy="30" r="13" fill="#d23b22" stroke="#fff" stroke-width="3"/><circle cx="84" cy="30" r="18" fill="#fff" stroke="#14240c" stroke-width="3"/><path fill="none" stroke="#14240c" stroke-width="3" d="M84 18v12l9 7"/></svg><b>رد الفعل</b><span>الهدف بيختفي بسرعة: الحقه.</span><span class="for">بيظبط: الكاميرا</span></button></div></div></div>
+</div></section>
+<div id="pick" hidden><div class="box"><div class="bar"><h2 id="ph"></h2><button id="px">اقفل</button></div><p id="pd"></p><div id="pl"></div></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');let R=22;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let W,H,mode=null,cx,cy,tx,ty,s,last,flash=0;
+const pts=new Map();let firing=new Set(),key=false;
+const SC=[['بدون سكوب TPP',1,100,300],['بدون سكوب FPP',1,110,300],['ريد دوت / هولو',1.25,75,300],['2x',2,50,300],['3x',3,27,200],['4x / VSS',4,22,193],['6x',6,16,110],['8x',8,12,80]];
+const COL=['كاميرا','ADS','جايرو','جايرو ADS'],FL=[['لف الشخصية والعربية TPP',140],['لف الشخصية FPP',80],['الباراشوت',125]];
+const preset=k=>({t:SC.map(([,,c,y])=>[c,c,y,y].map(v=>Math.round(v*k))),f:FL.map(x=>Math.round(x[1]*k))});
+let cfg;try{cfg=JSON.parse(store.get('cfg'))}catch(e){}
+cfg=cfg||preset(1);
+let sc=0,Z=1,gyro=false,prev=null,got=false;
+const save=()=>store.set('cfg',JSON.stringify(cfg));
+let tab=0;
+const max=()=>tab==2||tab==3?400:300,val=i=>tab<4?cfg.t[i][tab]:cfg.f[i];
+function table(){
+  $('tabs').innerHTML=[...COL,'الكاميرا الحرة'].map((n,i)=>`<button data-t="${i}" aria-pressed="${i==tab}">${n}</button>`).join('');
+  $('sl').innerHTML=(tab<4?SC:FL).map(([n],i)=>`<div class="sl"><div><span>${n}</span><button data-i="${i}" data-s="-1" aria-label="قلّل ${n}">−</button><output>${val(i)}%</output><button data-i="${i}" data-s="1" aria-label="زوّد ${n}">+</button></div><input type="range" min="1" max="${max()}" value="${val(i)}" data-i="${i}" aria-label="${n}" style="--p:${val(i)/max()*100}%"></div>`).join('');
+}
+function setv(i,v){
+  v=Math.max(1,Math.min(max(),v));
+  if(tab<4)cfg.t[i][tab]=v;else cfg.f[i]=v;
+  const c=$('sl').children[i],q=c.querySelector('input');
+  q.value=v;q.style.setProperty('--p',v/max()*100+'%');c.querySelector('output').textContent=v+'%';save();
+}
+table();
+$('sl').oninput=e=>setv(+e.target.dataset.i,+e.target.value);
+$('sl').onclick=e=>{const d=e.target.dataset;if(d.s)setv(+d.i,val(+d.i)+ +d.s)};
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t!==undefined){tab=+t;table()}};
+const NAMES={flick:['فليك','bolt'],track:['تتبّع','track'],spray:['ثبات','rifle'],micro:['ميكرو','track'],move:['متحرك','bolt'],react:['رد الفعل','bolt']};
+const LV=['برونز','فضة','ذهب','بلاتينيوم','ماسة','كراون','إيس','كونكر'],isF=m=>m!='track'&&m!='spray',V=()=>.5+.17*lv;let lv=+(store.get('lv')??3);
+const stats=()=>{let d;try{d=JSON.parse(store.get('stats'))}catch(e){}return d||{n:{},log:[]}};
+function record(m,score){const d=stats();d.n[m]=(d.n[m]||0)+1;d.log=[{m,score,sc,lv,gyro,v:[...cfg.t[sc]]},...d.log].slice(0,10);store.set('stats',JSON.stringify(d))}
+function changes(){
+  const base=preset(1),ch=[];
+  cfg.t.forEach((q,i)=>q.forEach((v,j)=>{if(v!==base.t[i][j])ch.push(`${SC[i][0]}، ${COL[j]}: من ${base.t[i][j]}% لـ ${v}%`)}));
+  cfg.f.forEach((v,i)=>{if(v!==base.f[i])ch.push(`${FL[i][0]}: من ${base.f[i]}% لـ ${v}%`)});
+  return ch;
+}
+const total=d=>Object.values(d.n).reduce((a,b)=>a+b,0);
+function report(){
+  const d=stats(),ch=changes(),li=a=>a.map(x=>`<li>${x}</li>`).join('');
+  $('tot').textContent=`عدد الجولات اللي لعبتها: ${total(d)}`;
+  $('cards').innerHTML=Object.entries(NAMES).map(([m,[n,ic]])=>`<div><svg class="ic"><use href="#${ic}"/></svg><b>${d.n[m]||0}</b>${n}<small>أحسن سكور ${store.get('best-'+m)||0}</small><small>آخر سكور ${d.log.find(q=>q.m==m)?.score??'لسه'}</small></div>`).join('');
+  $('log').innerHTML=li(d.log.length?d.log.map(q=>`${NAMES[q.m][0]}، سكور ${q.score}<small>${q.lv!=null?LV[q.lv]+'، ':''}${SC[q.sc][0]}، ${q.gyro?'بالجايرو':'باللمس'}${q.v?`، كاميرا ${q.v[0]}%، ADS ${q.v[1]}%`:''}${q.v&&q.gyro?`، جايرو ${q.v[2]}%، جايرو ADS ${q.v[3]}%`:''}</small>`):['لسه ما لعبتش. ادخل «ظبّط إيمك» وجرّب تمرين.']);
+  $('chg').innerHTML=li(ch.length?ch:['ما غيّرتش حاجة عن الإعداد المتوسط.']);
+}
+$('wipe').onclick=()=>{const b=$('wipe');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='دوس تاني عشان تمسح';return}delete b.dataset.sure;b.textContent='امسح السجل';store.set('stats','null');Object.keys(NAMES).forEach(m=>{store.set('best-'+m,0);LV.forEach((_,i)=>store.set('best-'+m+'-'+i,0))});report()};
+function summary(){const d=stats(),q=d.log[0];$('sum').textContent=(q?`عدد الجولات: ${total(d)}. آخرها ${NAMES[q.m][0]} على ${SC[q.sc][0]} ${q.gyro?'بالجايرو':'باللمس'}، سكور ${q.score}.`:'لسه ما لعبتش.')+` إعدادات غيّرتها: ${changes().length}.`}
+function show(id){$('pick').hidden=true;if(id=='vh'||id=='vt')$(id).prepend(document.querySelector('.scene'));if(id=='vr')report();['vh','vt','vs','vq','vr'].forEach(v=>$(v).hidden=v!=id);$('menu').hidden=id=='vh';document.querySelector('header').hidden=id=='vh'||id=='vt';$('vt').scrollTop=0;if(id=='vh')['flick','track','spray'].forEach((m,i)=>$('b'+(i+1)).textContent=store.get('best-'+m)||0);if(id=='vh')summary();$('panel').scrollTop=0}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+$('full').onclick=async()=>{try{if(document.fullscreenElement)return await document.exitFullscreen();await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch(e){if(!document.fullscreenElement)$('msg').textContent='ملء الشاشة مش متاح هنا.'}};
+show('vh');
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{cfg=preset(+b.dataset.k);save();table()});
+sc=+store.get('sc')||0;
+const PICK={
+lv:['المستوى','كل ما تعلى: الهدف يصغر ويسرع، والارتداد يزيد.',LV,['سهل جداً','سهل','عادي','متوسط','أصعب شوية','صعب','صعب جداً','للوحوش بس'],()=>lv,i=>{lv=i;store.set('lv',i)}],
+sc:['السكوب','لكل سكوب حساسيته، وبتغيّرها من «الإعدادات».',SC.map(x=>x[0]),['منظور تالت','منظور أول','تقريب خفيف','تقريب مرتين','تقريب 3 مرات','تقريب 4 مرات','تقريب 6 مرات','تقريب 8 مرات'],()=>sc,i=>{sc=i;store.set('sc',i)}],
+gun:['الأسلحة','لسه ما ظبطناهاش، ومش بتأثر على التمرين دلوقتي.',['M416','AKM','SCAR-L','M762','UMP45','Vector'],[],()=>-1]};
+let picked;
+const vals=()=>{$('v-lv').textContent=LV[lv];$('v-sc').textContent=SC[sc][0]};
+vals();
+document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{picked=b.dataset.o;const [t,d,names,sub,cur,set]=PICK[picked];$('ph').textContent=t;$('pd').textContent=d;$('pl').innerHTML=names.map((n,i)=>`<button data-i="${i}" aria-pressed="${i==cur()}"${set?'':' disabled'}>${n}<small>${sub[i]||'قريباً'}</small></button>`).join('');$('pick').hidden=false;$('pick').scrollTop=0});
+$('pl').onclick=e=>{const b=e.target.closest('button');if(!b)return;PICK[picked][5](+b.dataset.i);vals();$('pick').hidden=true};
+$('px').onclick=()=>$('pick').hidden=true;
+$('pick').onclick=e=>{if(e.target.id=='pick')$('pick').hidden=true};
+$('copy').onclick=()=>{const a=document.createElement('textarea');a.value=cfg.t.map((q,i)=>SC[i][0]+': '+q.map((v,j)=>COL[j]+' '+v+'%').join('، ')).concat(cfg.f.map((v,i)=>FL[i][0]+': '+v+'%')).join('\n');document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();$('copy').textContent=ok?'اتنسخت':'النسخ مش متاح هنا'};
+function orient(e){
+  if(e.beta==null||e.alpha==null)return;
+  if(!got){got=true;$('gs').textContent='الجايرو شغال ✓'}
+  const d=Math.PI/180,a=e.alpha*d,b=e.beta*d,c=e.gamma*d;
+  const x=-Math.cos(a)*Math.sin(c)-Math.sin(a)*Math.sin(b)*Math.cos(c),y=-Math.sin(a)*Math.sin(c)+Math.cos(a)*Math.sin(b)*Math.cos(c),z=-Math.cos(b)*Math.cos(c);
+  const yaw=Math.atan2(x,y)/d,pit=Math.asin(Math.max(-1,Math.min(1,z)))/d;
+  if(!mode)$('gs').textContent=`الجايرو شغال ✓ حرّك الموبايل: يمين وشمال ${Math.round(yaw)}°، فوق وتحت ${Math.round(pit)}°`;
+  if(prev&&mode){
+    const dy=((yaw-prev[0]+540)%360)-180,dp=pit-prev[1],k=cfg.t[sc][firing.size||key?3:2]/100*4;
+    if(Math.abs(dy)<20&&Math.abs(dp)<20){cx+=dy*k;cy-=dp*k}
+  }
+  prev=[yaw,pit];
+}
+$('gyro').onclick=async()=>{
+  if(gyro){
+    gyro=false;
+    removeEventListener('deviceorientation',orient);
+    removeEventListener('deviceorientationabsolute',orient);
+    $('gyro').textContent='شغّل الجايرو (حركة الموبايل)';
+    $('gs').textContent='';
+    return;
+  }
+
+  // A local content:// or file:// page cannot reliably access motion sensors.
+  if(location.protocol!=='https:' && location.hostname!=='localhost'){
+    $('gs').textContent='الصفحة مفتوحة كملف من الموبايل (content://). لازم ترفعها على استضافة HTTPS وتفتح الرابط في Chrome عشان الجايرو يشتغل.';
+    return;
+  }
+  if(!('DeviceOrientationEvent' in window)){
+    $('gs').textContent='المتصفح لا يدعم مستشعر الاتجاه. افتح الرابط في Google Chrome محدّث.';
+    return;
+  }
+
+  // Only iOS Safari requires the explicit permission prompt.
+  const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  if(isIOS && typeof DeviceOrientationEvent.requestPermission==='function'){
+    try{
+      const permission=await DeviceOrientationEvent.requestPermission();
+      if(permission!=='granted'){
+        $('gs').textContent='إذن الحركة مرفوض. اسمح بـ Motion & Orientation Access من إعدادات Safari ثم أعد المحاولة.';
+        return;
+      }
+    }catch(err){
+      $('gs').textContent='تعذّر طلب إذن مستشعر الحركة. افتح رابط HTTPS في Safari وجرّب مرة أخرى.';
+      return;
+    }
+  }
+
+  gyro=true;
+  got=false;
+  prev=null;
+  addEventListener('deviceorientation',orient,{passive:true});
+  addEventListener('deviceorientationabsolute',orient,{passive:true});
+  $('gyro').textContent='اقفل الجايرو';
+  $('gs').textContent='تم تشغيل الاستماع للحساسات... حرّك الموبايل بهدوء.';
+
+  setTimeout(()=>{
+    if(gyro&&!got){
+      $('gs').textContent='لم تصل بيانات من الحساس. تأكد أن رابط الصفحة HTTPS، وافتحه في Chrome، واسمح لمتصفحك باستخدام مستشعرات الحركة من إعدادات أندرويد.';
+    }
+  },2500);
+};
+function size(){const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(size).observe(cv);
+const rnd=(a,b)=>a+Math.random()*(b-a),dist=()=>Math.hypot(tx-cx,ty-cy)*Z;
+const hit=(pad=0)=>Math.hypot(tx-cx,(ty-cy)/(mode=='spray'||mode=='micro'?1:1.6))*Z<=R+pad;
+const BX=()=>W*.36/Z,YT=()=>-H*.06/Z,YB=()=>H*.2/Z,lim=(v,a,b)=>Math.max(a,Math.min(b,v));
+function clampAim(){cx=lim(cx,-BX()*1.15,BX()*1.15);cy=lim(cy,-H*.2/Z,H*.26/Z)}
+function arena(){
+  const x1=W/2+(-BX()-cx)*Z,x2=W/2+(BX()-cx)*Z,y1=hy+4,y2=H/2+(YB()-cy)*Z+R*2.6;
+  const A=[x1+20,y1],B=[x2-20,y1],C=[x2+70,y2],D=[x1-70,y2];
+  poly('#0000002e',[...A,...B,...C,...D]);
+  for(const [p,q,h1,h2] of [[A,B,30,30],[D,A,70,30],[B,C,30,70]]){
+    poly('#0a1c0e80',[...p,...q,q[0],q[1]-h2,p[0],p[1]-h1]);
+    limb('#ffc61a',p[0],p[1]-h1,q[0],q[1]-h2,4);
+  }
+  for(const [p,h] of [[A,30],[B,30],[C,70],[D,70]])limb('#ffc61a',p[0],p[1],p[0],p[1]-h,7);
+  g.strokeStyle='#ffc61a';g.lineWidth=3;g.beginPath();g.moveTo(...D);g.lineTo(...C);g.stroke();
+}
+function spawn(){
+  const near=mode=='micro';
+  let n=0;
+  do{tx=lim(near?cx+rnd(-80,80)/Z:rnd(-1,1)*BX(),-BX(),BX());ty=rnd(YT(),YB())}while(dist()<(near?R+12:70)&&++n<50);
+  if(mode=='move')s.vx=(Math.random()<.5?-1:1)*90*V();
+  s.d0=[tx-cx,ty-cy];s.over=false;s.born=performance.now();
+}
+function start(m){
+  mode=m;Z=SC[sc][1];prev=null;cx=cy=tx=ty=0;pts.clear();firing.clear();key=false;
+  R=Math.round((34-3*lv)*(m=='micro'?.6:1));s={holes:[],gone:0,t:0,hits:0,shots:0,overs:0,times:[],on:0,vx:110*V(),vy:60*V(),turn:1,ammo:30,mag:1,cool:0,wait:false,err:0};
+  if(isF(m))spawn();
+  document.querySelector('header').hidden=false;$('panel').hidden=true;$('fire').hidden=m=='track';last=performance.now();
+}
+function shoot(){
+  if(!mode||!isF(mode))return;
+  s.shots++;kick=.09;
+  if(hit()){s.hits++;flash=.12;navigator.vibrate?.(20);s.times.push(performance.now()-s.born);if(s.over)s.overs++;if(s.hits+s.gone>=20)end();else spawn()}
+}
+function end(){
+  const m=mode;mode=null;firing.clear();
+  const pct=(a,b)=>b?Math.round(a/b*100):0;let score,text,tip;
+  if(isF(m)){
+    const avg=s.times.reduce((a,b)=>a+b,0)/(s.hits||1),o=s.overs/(s.hits||1);
+    score=s.hits*pct(s.hits,s.shots);
+    text=`أصبت ${s.hits} من 20، الدقة ${pct(s.hits,s.shots)}%، متوسط الهدف ${(avg/1000).toFixed(2)} ثانية، وعدّيت الهدف في ${pct(s.overs,s.hits)}% من المرات.`+(s.gone?` فاتك ${s.gone}.`:'');
+    tip=s.hits<8?'كمّل جولات لحد ما تتعود على السحب.':o>.35?'بتعدّي الهدف كتير: قلّل الحساسية حوالي 10%.':o<.12&&avg>1000?'تصويبك متحكم بس بطيء: زوّد الحساسية حوالي 10%.':'الحساسية مناسبة ليك، ثبّت عليها.';
+  }else if(m=='track'){
+    score=pct(s.on,30);text=`فضلت على الهدف ${score}% من الوقت.`;
+    tip=score<45?'جرّب تقلّل الحساسية 10% وقارن النتيجة.':'تتبّعك كويس. حاول توصل 70%.';
+  }else{
+    score=pct(s.hits,90);text=`${s.hits} طلقة من 90 في الهدف (${score}%).`;
+    tip=score>=70?'تحكمك في الارتداد ممتاز.':s.err>0?'التصويب بيطلع فوق: اسحب لتحت أكتر أو زوّد الحساسية 10%.':'بتسحب زيادة: خفّف إيدك أو قلّل الحساسية 10%.';
+  }
+  const k='best-'+m+'-'+lv,best=Math.max(score,+store.get(k)||0);store.set(k,best);store.set('best-'+m,Math.max(score,+store.get('best-'+m)||0));record(m,score);
+  $('result').innerHTML=`<b>${tip}</b><br>${text}<br>سكورك ${score}، وأحسن سكور في ${LV[lv]} ${best}.`;
+  $('result').hidden=false;show('vt');$('panel').hidden=false;$('panel').scrollTop=0;$('hud').textContent='';
+}
+function down(e){e.preventDefault();pts.set(e.pointerId,[e.clientX,e.clientY]);try{e.target.setPointerCapture(e.pointerId)}catch(_){}}
+function move(e){
+  const p=pts.get(e.pointerId);if(!p||!mode)return;
+  const m=cfg.t[sc][firing.size||key?1:0]/100*1.3;let dx=e.clientX-p[0],dy=e.clientY-p[1];if(matchMedia('(orientation:portrait) and (pointer:coarse)').matches)[dx,dy]=[dy,-dx];cx+=dx*m;cy+=dy*m;pts.set(e.pointerId,[e.clientX,e.clientY]);
+}
+function up(e){pts.delete(e.pointerId);firing.delete(e.pointerId)}
+for(const el of [cv,$('fire')]){el.onpointerdown=down;el.onpointermove=move;el.onpointerup=el.onpointercancel=el.onlostpointercapture=up;el.oncontextmenu=e=>e.preventDefault()}
+$('fire').addEventListener('pointerdown',e=>{firing.add(e.pointerId);shoot()});
+addEventListener('keydown',e=>{if(e.code=='Space'&&mode){e.preventDefault();if(!e.repeat){key=true;shoot()}}});
+addEventListener('keyup',e=>{if(e.code=='Space')key=false});
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>start(b.dataset.m));
+$('menu').onclick=()=>{const was=mode;mode=null;firing.clear();$('panel').hidden=false;$('hud').textContent='';show(was?'vt':'vh')};
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min((now-last)/1000||0,.05);last=now;flash-=dt;
+  if(!mode)return;
+  clampAim();s.t+=dt;const fire=firing.size>0||key;
+  if(isF(mode)){
+    if(mode=='move'){tx+=s.vx*dt/Z;if(Math.abs(tx)>BX())s.vx=-Math.sign(tx)*Math.abs(s.vx)}
+    if(mode=='react'&&now-s.born>2500-250*lv){s.gone++;if(s.hits+s.gone>=20)return end();spawn()}
+    const [a,b]=s.d0;if(((tx-cx)*a+(ty-cy)*b)/Math.hypot(a,b)<-R/Z)s.over=true;
+    $('hud').textContent=`${s.hits}/20 · ${Math.max(0,Math.ceil(45-s.t))}ث`;
+    if(s.t>=45)return end();
+  }else if(mode=='track'){
+    s.turn-=dt;if(s.turn<0){s.turn=rnd(.5,1.4);s.vx=rnd(-170,170)*V();s.vy=rnd(-90,90)*V()}
+    tx+=s.vx*dt/Z;ty+=s.vy*dt/Z;
+    if(Math.abs(tx)>BX()){s.vx*=-1;tx=Math.sign(tx)*BX()}
+    if(ty<YT()||ty>YB()){s.vy*=-1;ty=lim(ty,YT(),YB())}
+    if(hit()){s.on+=dt;flash=.02}
+    $('hud').textContent=`${Math.max(0,Math.ceil(30-s.t))}ث`;
+    if(s.t>=30)return end();
+  }else{
+    s.cool-=dt;if(!fire)s.wait=false;
+    if(fire&&!s.wait&&s.cool<=0){
+      s.cool=.1;kick=.09;s.ammo--;s.err+=ty-cy;
+      s.holes.push([cx,cy]);
+      if(hit(6)){s.hits++;flash=.05}
+      cy-=rnd(8,13)*(.45+.18*lv)/Z;cx+=rnd(-5,5)*(.45+.18*lv)/Z;
+      if(!s.ammo){if(s.mag==3)return end();s.mag++;s.holes=[];s.ammo=30;s.wait=true;cx=tx;cy=ty}
+    }
+    $('hud').textContent=`خزنة ${s.mag}/3 · ${s.ammo}`;
+  }
+  clampAim();draw();
+}
+let kick=0;
+const wrap=(v,p)=>((v%p)+p)%p;
+const box=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+const oval=(c,x,y,a,b=a)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()};
+const poly=(c,p)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.fill()};
+const LOOK={
+flick:['#5d8fc4','#f3d9a0','#a87c42','#d9b575','#c4925a','العدو بيظهر فجأة: انقل عليه واضرب'],
+track:['#4f93c9','#cfeee0','#3f7428','#82ad5a','#8b8f86','خليك على العدو وهو بيجري'],
+spray:['#6f8796','#c9d6da','#6b5c42','#9c8c6a','#80857f','دوس ضرب واسحب لتحت'],
+micro:['#7fa8c6','#e4eef4','#c3d3de','#eef5f8','#9fb0b8','راس صغيرة ورا الساتر: ظبطها بالراحة'],
+move:['#5b4b86','#f6b16e','#4d4a46','#8a817a','#a8402c','اضربه وهو بيجري يمين وشمال'],
+react:['#050914','#1d2c52','#0e160f','#24352a','#3b486b','الحقه قبل ما الدايرة تخلص']};
+let F,sn,cs,hy,fc;
+const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+const tone=(c,k,f=0,to=fc)=>{const q=rgb(to);return `rgb(${rgb(c).map((v,i)=>v*k*(1-f)+q[i]*f|0)})`};
+const grad=(y1,y2,a,b)=>{const q=g.createLinearGradient(0,y1,0,y2);q.addColorStop(0,a);q.addColorStop(1,b);return q};
+function face(pts,color){
+  const v=pts.map(([x,y,z])=>[x*cs-z*sn,y,x*sn+z*cs]),o=[];
+  v.forEach((a,i)=>{const b=v[(i+1)%v.length];if(a[2]>.3)o.push(a);if((a[2]>.3)!=(b[2]>.3)){const t=(.3-a[2])/(b[2]-a[2]);o.push(a.map((q,j)=>q+(b[j]-q)*t))}});
+  if(o.length>2)poly(color,o.flatMap(([x,y,z])=>[W/2+x/z*F,hy+(1.6-y)/z*F]));
+}
+function block(x,z,w,d,h,col,kind){
+  const a=x-w/2,b=x+w/2,n=z-d/2,f=z+d/2,fog=Math.min(.7,Math.hypot(x,z)/70);
+  const side=(p,q,k)=>{
+    const at=(u,v)=>[p[0]+(q[0]-p[0])*u,h*v,p[1]+(q[1]-p[1])*u],quad=(u,v,du,dv,c)=>face([at(u,v),at(u+du,v),at(u+du,v+dv),at(u,v+dv)],c);
+    quad(0,0,1,1,tone(col,k,fog));
+    if(kind=='win')for(const u of [.14,.6])for(const v of [.14,.58])quad(u,v,.26,.26,mode=='react'&&(u>.5)!=(v>.5)?'#ffd86b':tone('#2b2117',k,fog));
+    if(kind=='rib')for(let u=.07;u<.95;u+=.13)quad(u,.06,.05,.88,tone(col,k*.65,fog));
+    quad(0,.95,1,.05,tone(col,k*1.3,fog));
+  };
+  if(n>0)side([a,n],[b,n],1);if(f<0)side([a,f],[b,f],1);
+  if(a>0)side([a,n],[a,f],.62);if(b<0)side([b,n],[b,f],.62);
+  if(h<1.6)face([[a,h,n],[b,h,n],[b,h,f],[a,h,f]],tone(col,1.25,fog));
+}
+const ball=(c,x,y,a,b=a)=>{oval(c,x,y,a,b);const q=g.createRadialGradient(x-a*.35,y-b*.4,0,x,y,Math.max(a,b));q.addColorStop(0,'#fff7');q.addColorStop(.55,'#fff0');q.addColorStop(1,'#0008');oval(q,x,y,a,b)};
+const limb=(c,x1,y1,x2,y2,t)=>{g.lineCap='round';for(const [col,wd,o] of [['#0f1a08',t*1.14,0],[c,t,0],['#ffffff30',t*.35,t*.2]]){g.strokeStyle=col;g.lineWidth=wd;g.beginPath();g.moveTo(x1-o,y1-o/2);g.lineTo(x2-o,y2-o/2);g.stroke()}};
+const crate=(c,x,y,w,h)=>{const d=Math.min(h*.4,16);poly(tone(c,1.3),[x,y,x+d,y-d,x+w+d,y-d,x+w,y]);poly(tone(c,.6),[x+w,y,x+w+d,y-d,x+w+d,y+h-d,x+w,y+h]);box(c,x,y,w,h);box(grad(y,y+h,'#fff3','#0006'),x,y,w,h)};
+function tree(x,z,snow){
+  const zz=x*sn+z*cs;if(zz<2)return;
+  const X=W/2+(x*cs-z*sn)/zz*F,u=F/zz,base=hy+1.6*u;
+  oval('#0004',X,base,u*1.2,u*.25);limb('#6b4a27',X,base,X,base-u*1.8,u*.35);
+  if(snow)for(const [k,w] of [[1,1.4],[2,1.15],[3,.85]]){const t=base-u*k;poly('#2f5c4a',[X-u*w,t,X,t-u*1.6,X,t]);poly('#1f4034',[X,t,X,t-u*1.6,X+u*w,t]);poly('#fff',[X-u*w*.4,t-u,X,t-u*1.6,X+u*w*.4,t-u])}
+  else for(const [a,b,r] of [[-.7,2.2,1],[.7,2.3,.95],[0,3,1.2]])ball('#2f6a2c',X+a*u,base-b*u,r*u);
+}
+function scenery(m){
+  if(m=='track'||m=='micro')for(let i=0;i<16;i++){const a=i*.3927,x=Math.sin(a)*90,z=Math.cos(a)*90,u=Math.cos(a)*24,v=-Math.sin(a)*24,h=12+i*7%11,c=m=='micro'?'#cfdde6':'#5d8a66';face([[x-u,0,z-v],[x,h,z],[x,0,z]],tone(c,1.05,.35));face([[x,0,z],[x,h,z],[x+u,0,z+v]],tone(c,.7,.35))}
+  const list=[...Array(22).keys()].map(i=>{const a=i*.2856+(i*7%11)/55,d=14+(i*13%9)*2.4;return [d,Math.sin(a)*d,Math.cos(a)*d,(i*7%11)/11,i]}).sort((p,q)=>q[0]-p[0]);
+  for(const [d,x,z,r,i] of list){
+    if(m=='flick'||m=='react')block(x,z,4+r*3,4,3+r*5,LOOK[m][4],'win');
+    else if(m=='move')block(x,z,5,2.6,i%3?2.6:5,['#a8402c','#2f5f7a','#4f7a3a','#b98a2a'][i%4],'rib');
+    else if(m=='spray')block(x,z,i%2?5:2,i%2?1:1.4,i%2?3.2:1,i%2?'#80857f':'#c2ad72','');
+    else if(i%5)tree(x,z,m=='micro');else block(x,z,2.4,2,1.1,LOOK[m][4],'');
+  }
+}
+function soldier(x,y,r,run,dir){
+  const w=run?Math.sin(s.t*12)*r*.35:0;
+  limb('#3c521f',x-r*.22,y+r*.4,x-r*.35+w,y+r*1.42,r*.34);limb('#4b6327',x+r*.22,y+r*.4,x+r*.35-w,y+r*1.42,r*.34);
+  ball('#4b6327',x-dir*r*.45,y-r*.15,r*.42,r*.56);
+  limb('#5b752c',x,y-r*.3,x,y+r*.12,r*1.02);crate('#2a2a1c',x-r*.38,y-r*.28,r*.72,r*.5);
+  ball('#e0b089',x,y-r*1.02,r*.36);ball('#718b35',x,y-r*1.23,r*.48,r*.33);
+  limb('#1b2114',x,y-r*.08,x+dir*r*1.1,y-r*.16,r*.18);limb('#5b752c',x-dir*r*.42,y-r*.5,x+dir*r*.35,y-r*.06,r*.24);
+}
+function target(m,x,y){
+  if(m=='spray'){
+    oval('#0004',x,y+R+30,R,6);limb('#6b4a27',x,y,x,y+R+28,7);oval('#2a1a0c',x+6,y-2,R+4);
+    [[R+3,'#1b2a12'],[R,'#fff'],[R*.7,'#d23b22'],[R*.42,'#fff'],[R*.2,'#d23b22']].forEach(([a,c])=>oval(c,x,y,a));
+    const q=g.createRadialGradient(x-R*.4,y-R*.4,0,x,y,R+3);q.addColorStop(0,'#fff5');q.addColorStop(1,'#0005');oval(q,x,y,R+3);
+    for(const [a,b] of s.holes)ball('#111111',(a-cx)*Z+W/2,(b-cy)*Z+H/2,3.5);
+  }else if(m=='micro'){ball('#e0b089',x,y+R*.15,R*.75);ball('#718b35',x,y-R*.35,R,R*.64);crate('#9fb0b8',x-R*3,y+R*.75,R*6,R*2.2)}
+  else if(m=='react'){
+    crate('#2b3552',x-R*1.5,y-R*1.8,R*3,R*3);box(grad(y-R*1.6,y+R,'#ffe9a0','#c98a2e'),x-R*1.3,y-R*1.65,R*2.6,R*2.7);
+    soldier(x,y,R,false,1);crate('#5f3f17',x-R*1.7,y+R,R*3.4,R*.8);
+    g.strokeStyle='#ff5a36';g.lineWidth=5;g.beginPath();g.arc(x,y,R*2.3,-1.57,-1.57+6.283*Math.max(0,1-(performance.now()-s.born)/(2500-250*lv)));g.stroke();
+  }else{
+    oval('#0005',x,y+R*1.6,R*1.1,R*.25);soldier(x,y,R,m!='flick',s.vx<0?-1:1);
+    if(m=='flick')crate('#b07c33',x-R,y+R*1.55,R*2,R*.9);
+  }
+}
+function gun(){
+  const a=W*.62+kick*90,b=H+kick*90,solid=(c,p)=>{poly('#0a0f07',p.map((v,i)=>v+(i%2?-8:10)));poly(c,p);poly(grad(b-120,b,'#fff5','#0008'),p)};
+  limb('#4b6327',a-130,b+60,a-34,b-76,46);
+  limb('#39432f',a-84,b-112,a-25,b-106,12);
+  solid('#2c3628',[a+150,b,a+95,b-45,a-40,b-100,a-32,b-116,a+40,b-102,a+125,b-86,a+230,b-42,a+260,b]);
+  solid('#4c5e34',[a+45,b-78,a+55,b-18,a+88,b-28,a+85,b-70]);
+  solid('#1c2418',[a+18,b-126,a+46,b-122,a+48,b-96,a+18,b-100]);
+  if(kick>.03){ball('#ffd23c',a-98,b-116,20,13);poly('#fff3b0',[a-84,b-116,a-132,b-128,a-106,b-114,a-126,b-100])}
+  ball('#2a2a1c',a-20,b-82,27,20);for(let i=0;i<4;i++)ball('#e0b089',a-37+i*11,b-96,6,11);
+  limb('#4b6327',a+200,b+70,a+120,b-44,50);
+  ball('#2a2a1c',a+112,b-58,23,28);for(let i=0;i<3;i++)ball('#e0b089',a+95,b-71+i*12,12,6);
+}
+function draw(){
+  kick=Math.max(0,kick-1/60);
+  const m=mode,L=LOOK[m],X=W/2,Y=H/2;
+  F=Math.max(W,H)*.75*Z;sn=Math.sin(cx*Z/F);cs=Math.cos(cx*Z/F);hy=H*.42-cy*Z;fc=L[1];
+  box(grad(0,hy,L[0],L[1]),0,0,W,hy);ball(m=='react'?'#dfe6f5':'#fff0a8',W*.8,hy*.3,18);
+  box(grad(hy,H,L[3],L[2]),0,hy,W,H-hy);
+  for(let k=-40;k<=40;k+=4){face([[k-.04,0,-40],[k+.04,0,-40],[k+.04,0,40],[k-.04,0,40]],'#0002');face([[-40,0,k-.04],[40,0,k-.04],[40,0,k+.04],[-40,0,k+.04]],'#0002')}
+  scenery(m);arena();
+  target(m,(tx-cx)*Z+X,(ty-cy)*Z+Y);
+  if(Z>1){
+    g.fillStyle='#0b1408ee';g.beginPath();g.rect(0,0,W,H);g.arc(X,Y,Math.min(W,H)*.47,0,7);g.fill('evenodd');
+    box('#0b1408',0,Y-1,X-26,2);box('#0b1408',X+26,Y-1,W,2);box('#0b1408',X-1,Y+26,2,H);
+  }else gun();
+  const vg=g.createRadialGradient(X,Y,H*.4,X,Y,W*.7);vg.addColorStop(0,'#0000');vg.addColorStop(1,'#0007');box(vg,0,0,W,H);
+  for(const [c,t] of [['#0b1408',6],[flash>0?'#ffc61a':'#fff',2.5]]){
+    g.strokeStyle=c;g.lineWidth=t;g.beginPath();
+    for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){g.moveTo(X+a*6,Y+b*6);g.lineTo(X+a*18,Y+b*18)}
+    g.stroke();
+  }
+  if(s.t<3){box('#0a1c0ed8',X-160,10,320,40);g.fillStyle='#fff';g.font='800 15px Cairo,Tahoma';g.textAlign='center';g.direction='rtl';g.fillText(L[5],X,36)}
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
